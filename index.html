@@ -1,0 +1,1895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WinServe Dictionary — Windows Server Terminology</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.auth-screen{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 20% 10%,rgba(79,140,255,.25),transparent 30%),radial-gradient(circle at 80% 80%,rgba(124,92,255,.22),transparent 32%),#050d18}.auth-card{width:min(430px,100%);padding:34px;border-radius:24px;background:rgba(15,28,46,.97);border:1px solid rgba(255,255,255,.11);box-shadow:0 30px 80px rgba(0,0,0,.5)}.auth-logo{width:62px;height:62px;border-radius:18px;display:grid;place-items:center;margin:0 auto 16px;font-size:29px;background:linear-gradient(135deg,#4f8cff,#7c5cff)}.auth-card h1{text-align:center;margin:0}.auth-subtitle{text-align:center;color:#91a4bd;margin:8px 0 25px}.auth-tabs{display:grid;grid-template-columns:1fr 1fr;background:#091625;border-radius:12px;padding:4px;margin-bottom:20px}.auth-tab{border:0;background:transparent;color:#91a4bd;padding:11px;border-radius:9px;cursor:pointer}.auth-tab.active{background:#17335b;color:#fff}.auth-card label{display:block;color:#aebed1;font-size:13px;margin:13px 0 7px}.auth-card input{width:100%;padding:13px 14px;border-radius:11px;border:1px solid rgba(255,255,255,.1);background:#091625;color:#fff;outline:none}.auth-submit{width:100%;margin-top:20px;padding:14px;border:0;border-radius:11px;color:#fff;font-weight:700;cursor:pointer;background:linear-gradient(135deg,#4f8cff,#6c5ce7)}.auth-msg{min-height:18px;text-align:center;color:#ff8090;font-size:13px}.offline-note{text-align:center;color:#657d98;font-size:11px;margin-top:20px}.user-area{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.user-name{font-size:13px;color:#bcd0ea}.logout-btn{padding:8px 11px;border-radius:9px;border:1px solid rgba(255,255,255,.1);background:#0a1627;color:#b9c9dc;cursor:pointer}.intro-card{display:flex;gap:18px;align-items:flex-start;padding:22px;margin-bottom:20px;border-radius:18px;background:linear-gradient(135deg,rgba(79,140,255,.12),rgba(124,92,255,.08));border:1px solid var(--border)}.intro-icon{width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:14px;background:rgba(79,140,255,.16);font-size:23px}.intro-card h2{margin:5px 0 7px}.intro-card p{color:#a9bad0;line-height:1.65;margin:0}.search-section{margin-bottom:20px}.search-heading{display:flex;justify-content:space-between;align-items:end;margin-bottom:9px;gap:10px}.search-heading h2{margin:5px 0;font-size:21px}.search-heading span{color:#7189a5;font-size:12px}.search-section .toolbar{margin-bottom:0}
+</style></head>
+<body><div id="authScreen" class="auth-screen"><div class="auth-card">
+<div class="auth-logo">▦</div><h1>WinServe Dictionary</h1>
+<p class="auth-subtitle">Offline Windows Server Terminology Reference</p>
+<div class="auth-tabs"><button id="loginTab" class="auth-tab active">Log In</button><button id="signupTab" class="auth-tab">Sign Up</button></div>
+<form id="loginForm"><label>Username</label><input id="loginUser" required placeholder="Enter your username"><label>Password</label><input id="loginPass" type="password" required placeholder="Enter your password"><button class="auth-submit" type="submit">Log In</button><p id="loginMsg" class="auth-msg"></p></form>
+<form id="signupForm" style="display:none"><label>Username</label><input id="signupUser" required minlength="3" placeholder="Create a username"><label>Password</label><input id="signupPass" type="password" required minlength="4" placeholder="Create a password"><label>Confirm Password</label><input id="signupConfirm" type="password" required minlength="4" placeholder="Confirm your password"><button class="auth-submit" type="submit">Create Account</button><p id="signupMsg" class="auth-msg"></p></form>
+<div class="offline-note">● Offline account system • Stored locally on this device</div></div></div>
+<div class="app">
+  <header class="hero">
+    <div class="brand"><div class="logo">▦</div><div><h1>WinServe Dictionary</h1><p class="subtitle">100 Windows Server Operating System terminologies</p></div></div>
+    <div class="user-area"><span class="badge">● Offline • IndexedDB</span><span id="currentUser" class="user-name"></span><button id="logoutBtn" class="logout-btn">Log Out</button></div>
+  </header>
+
+  <section class="intro-card"><div class="intro-icon">▤</div><div><div class="label">ABOUT THE DICTIONARY</div><h2>Windows Server Knowledge Base</h2><p>WinServe Dictionary is an offline reference application containing 100 essential Windows Server Operating System terminologies. Search by terminology, definition, category, or keyword to quickly learn what a Windows Server concept means and how it is used in real administration scenarios.</p></div></section><section class="stats">
+    <div class="stat"><small>Total Terms</small><strong id="total">100</strong></div>
+    <div class="stat"><small>Showing</small><strong id="showing">100</strong></div>
+    <div class="stat"><small>Favorites</small><strong id="favorites">0</strong></div>
+    <div class="stat"><small>Categories</small><strong id="categories">0</strong></div>
+  </section>
+
+  <section class="search-section"><div class="search-heading"><div><div class="label">DICTIONARY SEARCH</div><h2>Find a Windows Server Term</h2></div><span>Search 100 terms instantly</span></div>
+<section class="toolbar"><div class="search"><span>⌕</span><input id="search" type="search" placeholder="Search terminology, definition, category..." autocomplete="off"></div>
+<select id="category"><option value="all">All categories</option></select><button class="toolbtn" id="favOnly">☆ Favorites</button><button class="toolbtn" id="clear">Clear</button></section></section>
+
+  <main class="layout">
+    <section><div class="grid" id="grid"></div></section>
+    <aside class="detail" id="detail"><div class="detail-empty">Select a terminology card to view its full explanation and practical example.</div></aside>
+  </main>
+  <div class="footer">WinServe Dictionary stores favorites locally in your browser. No internet connection or server is required.</div>
+</div>
+
+<script>
+// ========================================
+// WIN SERVE AUTHENTICATION
+// ========================================
+
+const AUTH_DB = "WinServeAuthDB";
+
+let authDB = null;
+
+
+// ========================================
+// OPEN AUTHENTICATION DATABASE
+// ========================================
+
+function openAuthDB() {
+
+    return new Promise((resolve, reject) => {
+
+        const request =
+            indexedDB.open(AUTH_DB, 1);
+
+
+        request.onupgradeneeded = (event) => {
+
+            const database =
+                event.target.result;
+
+
+            if (
+                !database.objectStoreNames.contains(
+                    "users"
+                )
+            ) {
+
+                database.createObjectStore(
+                    "users",
+                    {
+                        keyPath: "username"
+                    }
+                );
+            }
+        };
+
+
+        request.onsuccess = (event) => {
+
+            authDB =
+                event.target.result;
+
+            resolve();
+        };
+
+
+        request.onerror = () => {
+
+            reject(request.error);
+        };
+    });
+}
+
+
+// ========================================
+// HASH PASSWORD
+// ========================================
+
+async function hashPassword(password) {
+
+    const hash =
+        await crypto.subtle.digest(
+            "SHA-256",
+            new TextEncoder().encode(password)
+        );
+
+
+    return [
+        ...new Uint8Array(hash)
+    ]
+        .map(
+            byte =>
+                byte
+                    .toString(16)
+                    .padStart(2, "0")
+        )
+        .join("");
+}
+
+
+// ========================================
+// GET USER
+// ========================================
+
+function getUser(username) {
+
+    return new Promise((resolve) => {
+
+        const transaction =
+            authDB.transaction(
+                "users",
+                "readonly"
+            );
+
+
+        const store =
+            transaction.objectStore(
+                "users"
+            );
+
+
+        const request =
+            store.get(username);
+
+
+        request.onsuccess = () => {
+
+            resolve(
+                request.result
+            );
+        };
+
+
+        request.onerror = () => {
+
+            resolve(null);
+        };
+    });
+}
+
+
+// ========================================
+// SHOW APPLICATION
+// ========================================
+
+function showApp(username) {
+
+    authScreen.style.display = "none";
+
+    currentUser.textContent =
+        "👤 " + username;
+}
+
+
+// ========================================
+// SHOW AUTHENTICATION SCREEN
+// ========================================
+
+function showAuth() {
+
+    authScreen.style.display = "grid";
+
+    currentUser.textContent = "";
+}
+
+
+// ========================================
+// LOGIN TAB
+// ========================================
+
+loginTab.onclick = () => {
+
+    loginTab.classList.add("active");
+
+    signupTab.classList.remove("active");
+
+
+    loginForm.style.display = "block";
+
+    signupForm.style.display = "none";
+};
+
+
+// ========================================
+// SIGNUP TAB
+// ========================================
+
+signupTab.onclick = () => {
+
+    signupTab.classList.add("active");
+
+    loginTab.classList.remove("active");
+
+
+    signupForm.style.display = "block";
+
+    loginForm.style.display = "none";
+};
+
+
+// ========================================
+// SIGN UP
+// ========================================
+
+signupForm.onsubmit = async (event) => {
+
+    event.preventDefault();
+
+
+    const username =
+        signupUser.value.trim();
+
+
+    const password =
+        signupPass.value;
+
+
+    const confirmPassword =
+        signupConfirm.value;
+
+
+    // Check password confirmation
+
+    if (
+        password !== confirmPassword
+    ) {
+
+        signupMsg.textContent =
+            "Passwords do not match.";
+
+        signupMsg.style.color =
+            "#ff657a";
+
+        return;
+    }
+
+
+    // Check username
+
+    if (!username) {
+
+        signupMsg.textContent =
+            "Please enter a username.";
+
+        signupMsg.style.color =
+            "#ff657a";
+
+        return;
+    }
+
+
+    // Check existing user
+
+    if (
+        await getUser(username)
+    ) {
+
+        signupMsg.textContent =
+            "Username already exists.";
+
+        signupMsg.style.color =
+            "#ff657a";
+
+        return;
+    }
+
+
+    // Create user
+
+    const transaction =
+        authDB.transaction(
+            "users",
+            "readwrite"
+        );
+
+
+    const store =
+        transaction.objectStore(
+            "users"
+        );
+
+
+    store.add({
+        username: username,
+
+        password:
+            await hashPassword(password)
+    });
+
+
+    transaction.oncomplete = () => {
+
+        signupMsg.textContent =
+            "Account created. You can now log in.";
+
+        signupMsg.style.color =
+            "#35d49a";
+
+
+        setTimeout(() => {
+
+            loginTab.click();
+
+        }, 500);
+    };
+};
+
+
+// LOGIN
+
+
+loginForm.onsubmit = async (event) => {
+
+    event.preventDefault();
+
+
+    const username =
+        loginUser.value.trim();
+
+
+    const password =
+        loginPass.value;
+
+
+    const user =
+        await getUser(username);
+
+
+    const passwordHash =
+        await hashPassword(password);
+
+
+    // Validate login
+
+    if (
+        !user ||
+        user.password !== passwordHash
+    ) {
+
+        loginMsg.textContent =
+            "Invalid username or password.";
+
+        loginMsg.style.color =
+            "#ff657a";
+
+        return;
+    }
+
+
+    // Save logged-in user
+
+    localStorage.setItem(
+        "winserveUser",
+        username
+    );
+
+
+    showApp(username);
+};
+
+
+
+// LOGOUT
+
+
+logoutBtn.onclick = () => {
+
+    localStorage.removeItem(
+        "winserveUser"
+    );
+
+
+    loginForm.reset();
+
+    showAuth();
+};
+
+
+
+// INITIALIZE AUTHENTICATION
+
+openAuthDB()
+    .then(() => {
+
+        const username =
+            localStorage.getItem(
+                "winserveUser"
+            );
+
+
+        if (username) {
+
+            showApp(username);
+
+        } else {
+
+            showAuth();
+        }
+    })
+    .catch((error) => {
+
+        console.error(
+            "Authentication database error:",
+            error
+        );
+
+        alert(
+            "Unable to initialize the authentication system."
+        );
+    });
+</script><script>
+const terms = [
+
+[
+"Active Directory Domain Services (AD DS)",
+"Active Directory service that stores and manages information about users, computers, groups, and other network resources.",
+"Active Directory",
+"Use AD DS to centrally manage accounts and computers in a Windows domain.",
+"images/ad-ds.jpg"
+],
+
+[
+"Active Directory",
+"A directory service used to organize, authenticate, and manage network identities and resources.",
+"Active Directory",
+"Administrators can manage domain users and computers from one central directory.",
+"images/active-directory.jpg"
+],
+
+[
+"Active Directory Domain",
+"A logical collection of users, computers, and resources managed by domain controllers.",
+"Active Directory",
+"A company can place its workstations and employees inside one Windows domain.",
+"images/ad-domain.jpg"
+],
+
+[
+"Active Directory Forest",
+"The highest-level logical container in an Active Directory environment that can contain one or more domains.",
+"Active Directory",
+"Large organizations may use multiple domains within one forest.",
+"images/ad-forest.jpg"
+],
+
+[
+"Active Directory Tree",
+"A collection of related Active Directory domains that share a contiguous DNS namespace.",
+"Active Directory",
+"sales.example.com and example.com can form a domain tree.",
+"images/ad-tree.jpg"
+],
+
+[
+"Organizational Unit (OU)",
+"A container in Active Directory used to organize objects and delegate administrative control.",
+"Active Directory",
+"Place accounting computers in an OU and apply policies specifically to them.",
+"images/organizational-unit.jpg"
+],
+
+[
+"Domain Controller (DC)",
+"A Windows Server that hosts Active Directory Domain Services and authenticates domain users and computers.",
+"Active Directory",
+"A workstation contacts a domain controller when a domain user signs in.",
+"images/domain-controller.jpg"
+],
+
+[
+"Global Catalog (GC)",
+"A distributed Active Directory data store containing a searchable partial copy of objects across a forest.",
+"Active Directory",
+"The Global Catalog helps locate users and resources across domains.",
+"images/global-catalog.jpg"
+],
+
+[
+"Active Directory Schema",
+"The definition of object classes and attributes that can exist in Active Directory.",
+"Active Directory",
+"The schema determines which attributes an Active Directory user object can have.",
+"images/ad-schema.jpg"
+],
+
+[
+"Active Directory Replication",
+"The process of synchronizing directory changes between domain controllers.",
+"Active Directory",
+"A new user created on one DC is replicated to other DCs.",
+"images/ad-replication.jpg"
+],
+
+[
+"Flexible Single Master Operations (FSMO)",
+"Specialized Active Directory roles assigned to specific domain controllers.",
+"Active Directory",
+"FSMO roles prevent certain directory operations from being performed by multiple DCs simultaneously.",
+"images/fsmo.jpg"
+],
+
+[
+"RID Master",
+"The FSMO role responsible for allocating pools of relative IDs to domain controllers.",
+"Active Directory",
+"A DC receives a block of RIDs so it can create unique security identifiers.",
+"images/rid-master.jpg"
+],
+
+[
+"PDC Emulator",
+"A domain controller FSMO role important for time synchronization, password changes, and legacy compatibility.",
+"Active Directory",
+"The PDC Emulator is a key reference for domain time synchronization.",
+"images/pdc-emulator.jpg"
+],
+
+[
+"Infrastructure Master",
+"An FSMO role responsible for updating references to objects in other domains.",
+"Active Directory",
+"It helps maintain accurate cross-domain object references.",
+"images/infrastructure-master.jpg"
+],
+
+[
+"Schema Master",
+"The forest-wide FSMO role that controls updates to the Active Directory schema.",
+"Active Directory",
+"Schema changes are made through the domain controller holding this role.",
+"images/schema-master.jpg"
+],
+
+[
+"Domain Naming Master",
+"The FSMO role responsible for adding or removing domains and application partitions in a forest.",
+"Active Directory",
+"It coordinates changes to the forest's domain namespace.",
+"images/domain-naming-master.jpg"
+],
+
+[
+"Group Policy",
+"A Windows management system used to centrally configure user and computer settings.",
+"Administration",
+"Administrators can use Group Policy to configure security settings on many PCs.",
+"images/group-policy.jpg"
+],
+
+[
+"Group Policy Object (GPO)",
+"A collection of policy settings that can be linked to sites, domains, or organizational units.",
+"Administration",
+"A GPO can enforce password and desktop policies.",
+"images/gpo.jpg"
+],
+
+[
+"Group Policy Management Console (GPMC)",
+"A Windows management console for creating, editing, linking, and analyzing Group Policy.",
+"Administration",
+"Use GPMC to manage GPOs across a domain.",
+"images/gpmc.jpg"
+],
+
+[
+"Security Policy",
+"Rules that control security-related behavior such as passwords, auditing, and user rights.",
+"Security",
+"A security policy can require complex passwords.",
+"images/security-policy.jpg"
+],
+
+[
+"User Account Control (UAC)",
+"A Windows security feature that limits unauthorized administrative changes.",
+"Security",
+"UAC prompts before an application performs an elevated operation.",
+"images/uac.jpg"
+],
+
+[
+"Windows Defender Firewall",
+"A host-based firewall that controls inbound and outbound network traffic.",
+"Security",
+"Firewall rules can allow a server service while blocking unwanted ports.",
+"images/windows-defender-firewall.jpg"
+],
+
+[
+"Windows Server Backup",
+"A Windows Server feature used to back up and restore server data and system state.",
+"Backup",
+"An administrator can create a scheduled backup of a critical server.",
+"images/windows-server-backup.jpg"
+],
+
+[
+"System State Backup",
+"A backup containing critical Windows system components such as the registry and Active Directory database.",
+"Backup",
+"A domain controller can use System State Backup for directory recovery.",
+"images/system-state-backup.jpg"
+],
+
+[
+"Volume Shadow Copy Service (VSS)",
+"A Windows technology that creates consistent point-in-time copies of data.",
+"Storage",
+"VSS allows applications and backup software to work with consistent snapshots.",
+"images/vss.jpg"
+],
+
+[
+"File Server",
+"A server that provides centralized storage and access to files over a network.",
+"File Services",
+"Employees can store department documents on a Windows file server.",
+"images/file-server.jpg"
+],
+
+[
+"Server Message Block (SMB)",
+"A network protocol used by Windows for file and printer sharing and other network services.",
+"Networking",
+"A shared folder is commonly accessed using SMB.",
+"images/smb.jpg"
+],
+
+[
+"SMB Share",
+"A folder or resource made available to users over an SMB network connection.",
+"File Services",
+"A company can publish a shared folder for its employees.",
+"images/smb-share.jpg"
+],
+
+[
+"NTFS",
+"A Windows file system that supports permissions, journaling, encryption, and large volumes.",
+"Storage",
+"Windows Server commonly uses NTFS for system and data volumes.",
+"images/ntfs.jpg"
+],
+
+[
+"ReFS",
+"Resilient File System, a Microsoft file system designed for data integrity, availability, and large storage environments.",
+"Storage",
+"ReFS can be useful for certain Windows Server storage workloads.",
+"images/refs.jpg"
+],
+
+[
+"Disk Management",
+"A Windows tool for creating, deleting, formatting, and managing disks and volumes.",
+"Storage",
+"An administrator can create a new volume with Disk Management.",
+"images/disk-management.jpg"
+],
+
+[
+"Storage Spaces",
+"A Windows Server technology that pools physical disks and creates virtual storage spaces.",
+"Storage",
+"Multiple physical disks can be combined into a managed storage pool.",
+"images/storage-spaces.jpg"
+],
+
+[
+"Storage Spaces Direct (S2D)",
+"A Windows Server feature that creates highly available storage from local drives across cluster nodes.",
+"Storage",
+"S2D can provide software-defined storage for a Windows Server cluster.",
+"images/storage-spaces-direct.jpg"
+],
+
+[
+"Dynamic Host Configuration Protocol (DHCP)",
+"A network service that automatically provides devices with IP configuration information.",
+"Networking",
+"A DHCP server can assign IP addresses to client computers.",
+"images/dhcp.jpg"
+],
+
+[
+"DHCP Scope",
+"A configured range of IP addresses that a DHCP server can lease to clients.",
+"Networking",
+"A scope might contain addresses from 192.168.1.100 through 192.168.1.200.",
+"images/dhcp-scope.jpg"
+],
+
+[
+"DHCP Reservation",
+"A DHCP configuration that assigns a specific IP address to a device based on its MAC address.",
+"Networking",
+"A server can receive the same IP address each time it requests DHCP.",
+"images/dhcp-reservation.jpg"
+],
+
+[
+"Domain Name System (DNS)",
+"A naming system that translates domain names into IP addresses and supports service discovery.",
+"Networking",
+"DNS lets clients locate services such as domain controllers.",
+"images/dns.jpg"
+],
+
+[
+"DNS Zone",
+"A portion of the DNS namespace managed by a particular DNS server or set of servers.",
+"Networking",
+"A DNS zone can contain records for an organization's domain.",
+"images/dns-zone.jpg"
+],
+
+[
+"DNS Forwarder",
+"A DNS server configured to forward unresolved queries to another DNS server.",
+"Networking",
+"A local DNS server can forward internet lookups to an upstream resolver.",
+"images/dns-forwarder.jpg"
+],
+
+[
+"DNS Record",
+"An entry in DNS that maps a name to information such as an IP address or mail server.",
+"Networking",
+"An A record can map server.example.com to an IPv4 address.",
+"images/dns-record.jpg"
+],
+
+[
+"A Record",
+"A DNS record that maps a hostname to an IPv4 address.",
+"Networking",
+"An A record can point fileserver.example.com to 192.168.1.20.",
+"images/a-record.jpg"
+],
+
+[
+"AAAA Record",
+"A DNS record that maps a hostname to an IPv6 address.",
+"Networking",
+"An AAAA record provides the IPv6 address for a server name.",
+"images/aaaa-record.jpg"
+],
+
+[
+"CNAME Record",
+"A DNS alias record that points one hostname to another hostname.",
+"Networking",
+"A CNAME can make app.example.com an alias for web01.example.com.",
+"images/cname-record.jpg"
+],
+
+[
+"Reverse Lookup Zone",
+"A DNS zone used to resolve IP addresses back to hostnames.",
+"Networking",
+"Reverse DNS can help identify the hostname associated with an IP address.",
+"images/reverse-lookup-zone.jpg"
+],
+
+[
+"Hyper-V",
+"Microsoft's hardware virtualization platform for creating and running virtual machines.",
+"Virtualization",
+"An administrator can run several virtual servers on one physical Windows Server.",
+"images/hyper-v.jpg"
+],
+
+[
+"Virtual Machine (VM)",
+"A software-defined computer that runs an operating system inside a virtualized environment.",
+"Virtualization",
+"A Windows Server host can run Linux and Windows VMs.",
+"images/virtual-machine.jpg"
+],
+
+[
+"Hyper-V Virtual Switch",
+"A software-based network switch used to connect Hyper-V virtual machines to networks.",
+"Virtualization",
+"A virtual switch can connect VMs to the physical network.",
+"images/hyper-v-virtual-switch.jpg"
+],
+
+[
+"Generation 1 VM",
+"A Hyper-V virtual machine type that uses traditional BIOS-based virtual hardware.",
+"Virtualization",
+"Generation 1 VMs support legacy virtual hardware configurations.",
+"images/generation-1-vm.jpg"
+],
+
+[
+"Generation 2 VM",
+"A Hyper-V virtual machine type using modern firmware and features such as Secure Boot.",
+"Virtualization",
+"Newer Windows Server VMs commonly use Generation 2.",
+"images/generation-2-vm.jpg"
+],
+
+[
+"Failover Clustering",
+"A Windows Server technology that groups servers so workloads can remain available if a node fails.",
+"High Availability",
+"A clustered workload can move to another node during a server failure.",
+"images/failover-clustering.jpg"
+],
+
+[
+"Cluster Shared Volume (CSV)",
+"A shared disk resource that allows multiple cluster nodes to access the same volume concurrently.",
+"High Availability",
+"Hyper-V clustered VMs can store their files on CSV volumes.",
+"images/cluster-shared-volume.jpg"
+],
+
+[
+"Quorum",
+"The mechanism used by a failover cluster to determine whether enough members are available to operate safely.",
+"High Availability",
+"Quorum prevents split-brain operation when cluster communication fails.",
+"images/quorum.jpg"
+],
+
+[
+"Cluster Node",
+"A server participating as a member of a failover cluster.",
+"High Availability",
+"Each physical server in a cluster is a node.",
+"images/cluster-node.jpg"
+],
+
+[
+"Load Balancing",
+"Distributing network or application traffic across multiple servers or resources.",
+"High Availability",
+"Load balancing can prevent one web server from becoming overloaded.",
+"images/load-balancing.jpg"
+],
+
+[
+"Network Load Balancing (NLB)",
+"A Windows Server feature that distributes TCP/IP traffic among multiple servers.",
+"High Availability",
+"NLB can distribute requests among multiple web servers.",
+"images/network-load-balancing.jpg"
+],
+
+[
+"Remote Desktop Services (RDS)",
+"Windows Server roles and services that provide remote access to desktops and applications.",
+"Remote Access",
+"Users can connect to a remote Windows desktop through RDS.",
+"images/rds.jpg"
+],
+
+[
+"Remote Desktop Protocol (RDP)",
+"Microsoft's protocol for remotely connecting to a graphical Windows session.",
+"Remote Access",
+"An administrator can use RDP to manage a server remotely.",
+"images/rdp.jpg"
+],
+
+[
+"Remote Desktop Session Host (RDSH)",
+"An RDS role that hosts Windows desktops or applications for remote users.",
+"Remote Access",
+"An RDSH server can provide applications to multiple users.",
+"images/rdsh.jpg"
+],
+
+[
+"Remote Desktop Gateway (RD Gateway)",
+"An RDS role that allows authorized users to connect to internal resources through HTTPS.",
+"Remote Access",
+"RD Gateway can provide remote RDP access without directly exposing RDP to the internet.",
+"images/rd-gateway.jpg"
+],
+
+[
+"Windows Admin Center",
+"A browser-based Microsoft management tool for managing Windows Servers and related infrastructure.",
+"Administration",
+"Administrators can manage server settings from a web browser.",
+"images/windows-admin-center.jpg"
+],
+
+[
+"Server Manager",
+"A Windows Server management console used to install roles, features, and manage servers.",
+"Administration",
+"Server Manager can add the DNS Server role.",
+"images/server-manager.jpg"
+],
+
+[
+"PowerShell",
+"A command-line shell and scripting language used to automate Windows administration.",
+"Administration",
+"PowerShell can automate repetitive server configuration tasks.",
+"images/powershell.jpg"
+],
+
+[
+"Windows Terminal",
+"A modern terminal application that can host PowerShell and other command-line environments.",
+"Administration",
+"Windows Terminal provides tabs for multiple shells.",
+"images/windows-terminal.jpg"
+],
+
+[
+"Server Core",
+"A minimal Windows Server installation option without the traditional graphical desktop experience.",
+"Administration",
+"Server Core reduces the installed graphical components and is commonly managed remotely.",
+"images/server-core.jpg"
+],
+
+[
+"Desktop Experience",
+"The Windows Server installation option that includes the traditional graphical user interface.",
+"Administration",
+"Desktop Experience is useful when administrators require GUI-based tools.",
+"images/desktop-experience.jpg"
+],
+
+[
+"Windows Server Role",
+"A major server function that provides a specific capability, such as DNS or DHCP.",
+"Administration",
+"Installing a role turns a Windows Server into a specialized service provider.",
+"images/windows-server-role.jpg"
+],
+
+[
+"Windows Server Feature",
+"An optional Windows component that supports or extends server functionality.",
+"Administration",
+"Features such as BitLocker or Failover Clustering can be installed when needed.",
+"images/windows-server-feature.jpg"
+],
+
+[
+"IIS (Internet Information Services)",
+"Microsoft's web server platform for hosting websites, web applications, and APIs.",
+"Web Services",
+"IIS can host an ASP.NET application on Windows Server.",
+"images/iis.jpg"
+],
+
+[
+"Application Pool",
+"An IIS container that isolates web applications and controls their worker processes.",
+"Web Services",
+"Separate application pools can isolate different websites.",
+"images/application-pool.jpg"
+],
+
+[
+"IIS Worker Process (w3wp.exe)",
+"The process used by IIS to execute web applications within an application pool.",
+"Web Services",
+"IIS starts worker processes to handle web requests.",
+"images/iis-worker-process.jpg"
+],
+
+[
+"Web Server",
+"A server that receives HTTP or HTTPS requests and delivers web content or applications.",
+"Web Services",
+"IIS is a web server platform for Windows.",
+"images/web-server.jpg"
+],
+
+[
+"Certificate Services",
+"Windows Server functionality for issuing and managing digital certificates through a certificate authority.",
+"Security",
+"An organization can issue internal certificates for secure services.",
+"images/certificate-services.jpg"
+],
+
+[
+"Active Directory Certificate Services (AD CS)",
+"A Windows Server role that provides public key infrastructure and certificate management.",
+"Security",
+"AD CS can issue certificates to domain computers.",
+"images/ad-cs.jpg"
+],
+
+[
+"Public Key Infrastructure (PKI)",
+"A system of certificates, keys, policies, and authorities used to establish digital trust.",
+"Security",
+"PKI can support certificate-based authentication and encrypted communications.",
+"images/pki.jpg"
+],
+
+[
+"Certificate Authority (CA)",
+"A trusted service that issues and signs digital certificates.",
+"Security",
+"An internal CA can issue certificates to company servers.",
+"images/certificate-authority.jpg"
+],
+
+[
+"BitLocker",
+"Microsoft disk encryption technology that protects data on supported Windows volumes.",
+"Security",
+"BitLocker can encrypt a server data volume to protect stored information.",
+"images/bitlocker.jpg"
+],
+
+[
+"Encrypting File System (EFS)",
+"A Windows feature that encrypts individual files and folders using user-based certificates.",
+"Security",
+"EFS can protect selected files from unauthorized access.",
+"images/efs.jpg"
+],
+
+[
+"Windows Event Log",
+"A Windows logging system that records application, security, and system events.",
+"Monitoring",
+"Administrators inspect Event Logs to troubleshoot server problems.",
+"images/windows-event-log.jpg"
+],
+
+[
+"Event Viewer",
+"A Windows management tool for viewing and filtering event logs.",
+"Monitoring",
+"Event Viewer can be used to investigate failed services or logons.",
+"images/event-viewer.jpg"
+],
+
+[
+"Performance Monitor",
+"A Windows tool for collecting and displaying performance counters.",
+"Monitoring",
+"Performance Monitor can track CPU, memory, disk, and network usage.",
+"images/performance-monitor.jpg"
+],
+
+[
+"Resource Monitor",
+"A Windows utility that provides detailed real-time information about CPU, memory, disk, and network activity.",
+"Monitoring",
+"Resource Monitor can help identify a process causing high disk usage.",
+"images/resource-monitor.jpg"
+],
+
+[
+"Task Scheduler",
+"A Windows service and management tool for running programs or scripts automatically according to triggers.",
+"Automation",
+"A backup script can be scheduled to run every night.",
+"images/task-scheduler.jpg"
+],
+
+[
+"Windows Services",
+"Background processes managed by the Windows Service Control Manager.",
+"Administration",
+"The DNS Server service must be running for the DNS role to operate.",
+"images/windows-services.jpg"
+],
+
+[
+"Service Control Manager (SCM)",
+"The Windows component that manages the installation, starting, stopping, and configuration of services.",
+"Administration",
+"SCM starts services automatically according to their configured startup type.",
+"images/service-control-manager.jpg"
+],
+
+[
+"Windows Registry",
+"A hierarchical database containing configuration settings for Windows and applications.",
+"System",
+"Administrators and applications use the Registry to store configuration information.",
+"images/windows-registry.jpg"
+],
+
+[
+"Windows Server Update Services (WSUS)",
+"A Windows Server role that provides centralized management and distribution of Microsoft updates.",
+"Updates",
+"WSUS can allow an organization to approve updates before deploying them.",
+"images/wsus.jpg"
+],
+
+[
+"Windows Update",
+"Microsoft's service and client mechanism for delivering updates to Windows systems.",
+"Updates",
+"Windows Update delivers security and quality updates.",
+"images/windows-update.jpg"
+],
+
+[
+"Security Identifier (SID)",
+"A unique identifier assigned to security principals such as users and groups.",
+"Security",
+"Windows uses SIDs internally when applying permissions.",
+"images/security-identifier.jpg"
+],
+
+[
+"Access Control List (ACL)",
+"A list of permissions controlling which users or groups can access a resource.",
+"Security",
+"A folder ACL can grant read access to one group and modify access to another.",
+"images/acl.jpg"
+],
+
+[
+"Discretionary Access Control List (DACL)",
+"The part of an access control descriptor that defines which principals are allowed or denied access.",
+"Security",
+"A DACL determines whether a user can open a protected file.",
+"images/dacl.jpg"
+],
+
+[
+"System Access Control List (SACL)",
+"The part of an access control descriptor used to define which access attempts are audited.",
+"Security",
+"A SACL can record attempts to access sensitive files.",
+"images/sacl.jpg"
+],
+
+[
+"Kerberos",
+"A network authentication protocol used by Active Directory domains for secure identity verification.",
+"Authentication",
+"A domain user normally uses Kerberos to authenticate to network services.",
+"images/kerberos.jpg"
+],
+
+[
+"NTLM",
+"A Microsoft authentication protocol retained for compatibility with systems that cannot use Kerberos.",
+"Authentication",
+"Legacy applications may still rely on NTLM authentication.",
+"images/ntlm.jpg"
+],
+
+[
+"Lightweight Directory Access Protocol (LDAP)",
+"A protocol used to access and query directory services such as Active Directory.",
+"Authentication",
+"Applications can use LDAP to query users and groups.",
+"images/ldap.jpg"
+],
+
+[
+"Network Time Protocol (NTP)",
+"A protocol used to synchronize computer clocks across a network.",
+"Networking",
+"Accurate time is important for Kerberos authentication.",
+"images/ntp.jpg"
+],
+
+[
+"Windows Deployment Services (WDS)",
+"A Windows Server role for deploying Windows operating systems over a network.",
+"Deployment",
+"WDS can boot client computers from the network for OS installation.",
+"images/wds.jpg"
+],
+
+[
+"Microsoft Deployment Toolkit (MDT)",
+"A Microsoft toolkit used to automate and manage Windows deployment processes.",
+"Deployment",
+"MDT can create repeatable Windows installation task sequences.",
+"images/mdt.jpg"
+],
+
+[
+"System Center",
+"A Microsoft family of enterprise management products for monitoring, configuration, automation, and infrastructure management.",
+"Management",
+"System Center products can manage large server environments.",
+"images/system-center.jpg"
+],
+
+[
+"Windows Server Core Installation",
+"A Windows Server installation mode focused on minimal local components and remote administration.",
+"Deployment",
+"Server Core is often selected for infrastructure servers where a GUI is unnecessary.",
+"images/windows-server-core-installation.jpg"
+],
+
+[
+"PowerShell Remoting",
+"A PowerShell capability for executing commands and managing computers remotely.",
+"Remote Administration",
+"An administrator can run PowerShell commands on another Windows Server.",
+"images/powershell-remoting.jpg"
+]
+
+];
+
+let db = null;
+let data = [];
+let selectedId = null;
+let favOnly = false;
+
+
+
+// OPEN INDEXEDDB
+
+const openDB = indexedDB.open("WinServeDictionaryDB", 2);
+
+openDB.onupgradeneeded = (event) => {
+    const database = event.target.result;
+
+    if (!database.objectStoreNames.contains("terms")) {
+        const store = database.createObjectStore("terms", {
+            keyPath: "id",
+            autoIncrement: true
+        });
+
+        store.createIndex("term", "term");
+        store.createIndex("category", "category");
+    }
+};
+
+openDB.onsuccess = (event) => {
+    db = event.target.result;
+
+    const transaction = db.transaction("terms", "readonly");
+    const store = transaction.objectStore("terms");
+
+    store.getAll().onsuccess = (event) => {
+        const existingTerms = event.target.result;
+
+        if (
+            existingTerms.length !== terms.length ||
+            !existingTerms.every(item => item.image)
+        ) {
+            seed();
+        } else {
+            data = existingTerms;
+            init();
+        }
+    };
+};
+
+openDB.onerror = () => {
+    alert(
+        "IndexedDB could not be opened. Please use a modern browser."
+    );
+};
+
+
+// SEED DATABASE
+
+function seed() {
+    const tx = db.transaction("terms", "readwrite");
+    const store = tx.objectStore("terms");
+
+    terms.forEach((t, i) => {
+        store.put({
+            id: i + 1,
+            term: t[0],
+            definition: t[1],
+            category: t[2],
+            example: t[3],
+            image: t[4],
+            favorite: false
+        });
+    });
+
+    tx.oncomplete = () => {
+        data = terms.map((t, i) => ({
+            id: i + 1,
+            term: t[0],
+            definition: t[1],
+            category: t[2],
+            example: t[3],
+            image: t[4],
+            favorite: false
+        }));
+
+        init();
+    };
+}
+
+
+
+
+// INITIALIZE APPLICATION
+
+function init() {
+
+    const categoriesList = [
+        ...new Set(
+            data.map(item => item.category)
+        )
+    ].sort();
+
+
+    category.innerHTML = `
+        <option value="all">
+            All categories
+        </option>
+
+        ${
+            categoriesList
+                .map(
+                    categoryName => `
+                        <option value="${esc(categoryName)}">
+                            ${esc(categoryName)}
+                        </option>
+                    `
+                )
+                .join("")
+        }
+    `;
+
+
+    categories.textContent =
+        categoriesList.length;
+
+
+    total.textContent =
+        data.length;
+
+
+    render();
+}
+
+
+
+// ESCAPE HTML
+
+
+function esc(value) {
+
+    return String(value).replace(
+        /[&<>"']/g,
+
+        character => {
+
+            const entities = {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            };
+
+            return entities[character];
+        }
+    );
+}
+
+
+// GET HTML ELEMENTS
+
+
+const searchInput = document.getElementById("search");
+const categorySelect = document.getElementById("category");
+const gridElement = document.getElementById("grid");
+const showingElement = document.getElementById("showing");
+const favoritesElement = document.getElementById("favorites");
+const totalElement = document.getElementById("total");
+const categoriesElement = document.getElementById("categories");
+const clearButton = document.getElementById("clear");
+const favoritesButton = document.getElementById("favOnly");
+
+
+
+// RENDER TERMS
+
+
+function render() {
+
+    const query = searchInput.value
+        .trim()
+        .toLowerCase();
+
+    const selectedCategory =
+        categorySelect.value;
+
+
+    const filteredTerms = data.filter(item => {
+
+        
+        // SEARCH
+        
+
+        const searchableText = `
+            ${item.term}
+            ${item.definition}
+            ${item.category}
+            ${item.example}
+        `.toLowerCase();
+
+
+        const matchesSearch =
+            searchableText.includes(query);
+
+
+        
+        // CATEGORY
+        
+
+        const matchesCategory =
+            selectedCategory === "all" ||
+            item.category === selectedCategory;
+
+
+        
+        // FAVORITES
+        
+
+        const matchesFavorite =
+            !favOnly ||
+            item.favorite === true;
+
+
+        return (
+            matchesSearch &&
+            matchesCategory &&
+            matchesFavorite
+        );
+
+    });
+
+
+    
+    // COUNTERS
+
+
+    showingElement.textContent =
+        filteredTerms.length;
+
+
+    favoritesElement.textContent =
+        data.filter(
+            item => item.favorite === true
+        ).length;
+
+
+    
+    // NO RESULTS
+
+    if (filteredTerms.length === 0) {
+
+        gridElement.innerHTML = `
+            <div class="empty">
+                ${
+                    favOnly
+                        ? "No favorite terms yet."
+                        : "No terminology matched your search."
+                }
+            </div>
+        `;
+
+        return;
+    }
+
+    // DISPLAY TERMS
+    
+
+    gridElement.innerHTML = filteredTerms
+        .map(item => {
+
+            return `
+                <article
+                    class="card"
+                    data-id="${item.id}"
+                >
+
+                    <div class="term-top">
+
+                        <span class="number">
+                            TERM ${String(item.id).padStart(3, "0")}
+                        </span>
+
+
+                        <button
+                            type="button"
+                            class="star ${
+                                item.favorite
+                                    ? "on"
+                                    : ""
+                            }"
+                            data-id="${item.id}"
+                            title="${
+                                item.favorite
+                                    ? "Remove favorite"
+                                    : "Add favorite"
+                            }"
+                        >
+                            ${
+                                item.favorite
+                                    ? "★"
+                                    : "☆"
+                            }
+                        </button>
+
+                    </div>
+
+
+                    <div class="term">
+                        ${esc(item.term)}
+                    </div>
+
+
+                    <div class="term-image">
+
+                        <img
+                            src="${esc(item.image)}"
+                            alt="${esc(item.term)}"
+                            onerror="
+                                this.onerror = null;
+                                this.src = 'images/default.jpg';
+                            "
+                        >
+
+                    </div>
+
+
+                    <div class="definition">
+                        ${esc(item.definition)}
+                    </div>
+
+
+                    <span class="category">
+                        ${esc(item.category)}
+                    </span>
+
+                </article>
+            `;
+
+        })
+        .join("");
+
+
+
+    function showDetail(id) {
+
+    const item = data.find(
+        term => Number(term.id) === Number(id)
+    );
+
+    if (!item) {
+        console.error("Term not found:", id);
+        return;
+    }
+
+    selectedId = Number(id);
+
+    detail.innerHTML = `
+        <div class="label">
+            ${esc(item.category)}
+            • TERM ${String(item.id).padStart(3, "0")}
+        </div>
+
+        <div class="detail-image">
+            <img
+                src="${esc(item.image)}"
+                alt="${esc(item.term)}"
+                onerror="
+                    this.onerror = null;
+                    this.src = 'images/default.jpg';
+                "
+            >
+        </div>
+
+        <h2>
+            ${esc(item.term)}
+        </h2>
+
+        <p>
+            ${esc(item.definition)}
+        </p>
+
+        <div class="example">
+
+            <div class="label">
+                Practical example
+            </div>
+
+            <div style="margin-top: 7px;">
+                ${esc(item.example)}
+            </div>
+
+        </div>
+
+        <button
+            type="button"
+            class="toolbtn ${item.favorite ? "active" : ""}"
+            style="margin-top: 18px;"
+            onclick="toggleFav(event, ${item.id})"
+        >
+            ${
+                item.favorite
+                    ? "★ Remove favorite"
+                    : "☆ Add favorite"
+            }
+        </button>
+    `;
+}
+
+// CARD + FAVORITE CLICK HANDLER
+
+
+gridElement.addEventListener("click", function (event) {
+
+    
+    // CHECK IF FAVORITE STAR WAS CLICKED
+    
+
+    const star = event.target.closest(".star");
+
+    if (star) {
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        const id = Number(star.dataset.id);
+
+        toggleFav(event, id);
+
+        return;
+    }
+
+
+    
+    // CHECK IF CARD WAS CLICKED
+
+    const card = event.target.closest(".card");
+
+    if (card) {
+
+        const id = Number(card.dataset.id);
+
+        console.log("Card clicked:", id);
+
+        showDetail(id);
+
+    }
+
+});
+
+
+// TOGGLE FAVORITE
+
+function toggleFav(event, id) {
+
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+
+
+    // Find term
+    const item = data.find(
+        term => Number(term.id) === Number(id)
+    );
+
+
+    if (!item) {
+
+        console.error(
+            "Favorite error: term not found:",
+            id
+        );
+
+        return;
+    }
+
+
+    // Check database
+    if (!db) {
+
+        console.error(
+            "Favorite error: IndexedDB is not ready."
+        );
+
+        return;
+    }
+
+
+
+    // TOGGLE FAVORITE
+
+
+    item.favorite = !item.favorite;
+
+
+
+    // SAVE TO INDEXEDDB
+    
+
+    const transaction = db.transaction(
+        "terms",
+        "readwrite"
+    );
+
+    const store = transaction.objectStore("terms");
+
+    store.put(item);
+
+
+    
+    // DATABASE SUCCESS
+
+    transaction.oncomplete = function () {
+
+        console.log(
+            "Favorite saved:",
+            item.term,
+            item.favorite
+        );
+
+
+        // Refresh cards
+        render();
+
+
+        // Refresh detail panel
+        if (
+            selectedId !== null &&
+            Number(selectedId) === Number(id)
+        ) {
+
+            showDetail(id);
+
+        }
+
+    };
+
+
+    // DATABASE ERROR
+
+    transaction.onerror = function () {
+
+        console.error(
+            "Could not save favorite:",
+            transaction.error
+        );
+
+    };
+
+}
+
+
+// MAKE TOGGLE FAVORITE AVAILABLE
+
+
+window.toggleFav = toggleFav;
+
+
+
+// SEARCH
+
+
+searchInput.addEventListener(
+    "input",
+    render
+);
+
+
+
+// CATEGORY FILTER
+
+categorySelect.addEventListener(
+    "change",
+    render
+);
+
+
+
+// FAVORITES FILTER BUTTON
+
+
+favoritesButton.addEventListener("click", function (event) {
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    // Toggle Favorites filter
+    favOnly = !favOnly;
+
+    console.log("Favorites filter:", favOnly);
+
+    // Update button appearance
+    updateFavoritesButton();
+
+    // Re-render cards
+    render();
+
+});
+
+
+// UPDATE FAVORITES BUTTON
+
+
+function updateFavoritesButton() {
+
+    if (favOnly) {
+
+        favoritesButton.textContent = "★ Favorites";
+
+    } else {
+
+        favoritesButton.textContent = "☆ Favorites";
+
+    }
+
+    favoritesButton.classList.toggle(
+        "active",
+        favOnly
+    );
+}
+
+
+// CLEAR SEARCH
+
+
+clearButton.addEventListener(
+    "click",
+    function () {
+
+        searchInput.value = "";
+
+        categorySelect.value = "all";
+
+        favOnly = false;
+
+        updateFavoritesButton();
+
+        render();
+
+
+        if (typeof detail !== "undefined") {
+
+            detail.innerHTML = `
+                Select a terminology card to view
+                its full explanation and practical example.
+            `;
+
+        }
+
+    }
+);
+}
+</script>
+</body>
+</html>
